@@ -106,3 +106,5 @@ http://localhost:9000/health
 - de ahi he creado el package controllers y la clase HealthController
 - ahi he usado @RestController para decirle a Spring que esa clase existe y crea un bean
 - @GetMapping para darle a una palabra /health un metodo.
+
+- 
