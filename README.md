@@ -101,7 +101,7 @@ http://localhost:9000/health
 ✅ Una vez hecha la captura, cierra el servidor pulsando  Ctrl + Cen la terminal.
 
 
-# EXECUTION
+### EXECUTION
 - Lo primero que he hecho fue abrir el proyecto de Spring Boot con IntelliJ y subirlo a Git
 - de ahi he creado el package controllers y la clase HealthController
 - ahi he usado @RestController para decirle a Spring que esa clase existe y crea un bean
@@ -110,3 +110,25 @@ http://localhost:9000/health
 - He creado el .jar con mvn compile package
 - y lo he abierto con java -jar 
 - comprobado que funcione
+
+# NIVEL 2
+
+### Gestionar una lista de usuarios en memoria
+Ahora que ya tienes la aplicación en marcha y responde correctamente, es el momento de empezar a gestionar datos. En este nivel, crearás una funcionalidad básica para gestionar usuarios en memoria , sin base de datos , mediante una lista interna dentro del controladorUserController , que posteriormente refactorizaremos.
+
+Este ejercicio te permite practicar cómo enviar y recibir datos en formato JSON , así como explorar diferentes formas de pasar información a través de un endpoint.
+
+### Objetivos
+- » Devolver una lista de objetos en formato JSON.
+- » Recibir datos desde el cuerpo de la petición mediante @RequestBody.
+- » Generar identificadores únicos con UUID.
+- » Acceder a valores en la ruta de la URL mediante @PathVariable.
+- » Realizar filtros con parámetros de consulta mediante @RequestParam.
+
+### Execution
+- he creado un Record User y una UserController con una lista de Users
+- con @RestController y @GetMapping he creado un endpoint /users
+- en http://localhost:9000/users funciona correctamente devolviendo una lista vacia []
+- el @PostMapping tambièn funciona usando el @BodyRequest
+- probado en Postman tambièn consigo hacer POST con diferentes users y con el GET los puedo llamar todos.
+- tambièn me he asegurado con @Valid y @NotBlank y @Email que no se puedan mandar requests sin atributos.
