@@ -135,3 +135,4 @@ Este ejercicio te permite practicar cómo enviar y recibir datos en formato JSON
 - he usado el @GetMapping y el @PathVariable para filtrar por id
 - HttpStatus.NOT_FOUND para que responda con un 404 si no lo encuentra
 - he modificado el getUser() usando un @RequestParameter(required=false) 
+- hechos todas las pruebas unitarias con @WebMvctest usando todas las herramientas de Spring
