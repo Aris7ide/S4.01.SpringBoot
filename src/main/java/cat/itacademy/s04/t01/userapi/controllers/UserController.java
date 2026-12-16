@@ -10,14 +10,15 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@RequestMapping("/users")
 public record UserController(List<User> users) {
 
-    @GetMapping("/users")
+    @GetMapping
     public List<User> getUsers() {
         return users;
     }
 
-    @PostMapping("/users")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public User createUser(@Valid @RequestBody UserRequest request) {
         User user = new User(UUID.randomUUID(), request.name(), request.email());
@@ -25,10 +26,18 @@ public record UserController(List<User> users) {
         return user;
     }
 
-    @GetMapping("/users/{id}")
+    @GetMapping("/{id}")
     public User getUserById(@PathVariable UUID id) {
         return users.stream()
                 .filter(user -> user.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping
+    public User getUserByName(@RequestParam String name) {
+        return users.stream()
+                .filter(user -> user.name().equalsIgnoreCase(name))
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
