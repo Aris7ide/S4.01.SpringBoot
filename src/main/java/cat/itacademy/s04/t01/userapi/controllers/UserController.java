@@ -14,8 +14,13 @@ import java.util.UUID;
 public record UserController(List<User> users) {
 
     @GetMapping
-    public List<User> getUsers() {
-        return users;
+    public List<User> getUsers(@RequestParam (required = false) String name) {
+        if (name == null) {
+            return users;
+        }
+        return users.stream()
+                .filter(user -> user.name().equalsIgnoreCase(name))
+                .toList();
     }
 
     @PostMapping
@@ -30,14 +35,6 @@ public record UserController(List<User> users) {
     public User getUserById(@PathVariable UUID id) {
         return users.stream()
                 .filter(user -> user.id().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    }
-
-    @GetMapping
-    public User getUserByName(@RequestParam String name) {
-        return users.stream()
-                .filter(user -> user.name().equalsIgnoreCase(name))
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }

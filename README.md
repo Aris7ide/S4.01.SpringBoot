@@ -134,3 +134,4 @@ Este ejercicio te permite practicar cómo enviar y recibir datos en formato JSON
 - tambièn me he asegurado con @Valid y @NotBlank y @Email que no se puedan mandar requests sin atributos.
 - he usado el @GetMapping y el @PathVariable para filtrar por id
 - HttpStatus.NOT_FOUND para que responda con un 404 si no lo encuentra
+- he modificado el getUser() usando un @RequestParameter(required=false) 
