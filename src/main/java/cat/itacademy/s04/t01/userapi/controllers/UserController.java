@@ -39,4 +39,8 @@ public record UserController(List<User> users) {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    public void deleteAllUsers() {
+        users.clear();
+    }
+
 }
