@@ -107,4 +107,6 @@ http://localhost:9000/health
 - ahi he usado @RestController para decirle a Spring que esa clase existe y crea un bean
 - @GetMapping para darle a una palabra /health un metodo.
 
-- 
+- He creado el .jar con mvn compile package
+- y lo he abierto con java -jar 
+- comprobado que funcione
