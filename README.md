@@ -136,3 +136,134 @@ Este ejercicio te permite practicar cómo enviar y recibir datos en formato JSON
 - HttpStatus.NOT_FOUND para que responda con un 404 si no lo encuentra
 - he modificado el getUser() usando un @RequestParameter(required=false) 
 - hechos todas las pruebas unitarias con @WebMvctest usando todas las herramientas de Spring
+
+# Nivel 3
+## 1. Convertimos el test actual en un test de integración (end-to-end)
+   Antes de realizar la refactorización, adaptaremos el test que ya teníamos para convertirlo en un test de integración completo , que pruebe todas las partes del sistema en su conjunto: controlador, servicio y repositorio.
+
+### ¿Por qué?
+Porque queremos asegurarnos de que, una vez empezamos a mover y separar el código, todo sigue funcionando como antes . Si rompimos algo durante el proceso, el test nos avisará. Esto nos da confianza para refactorizar.
+
+### ¿Qué hacer?
+Elimina la anotación @WebMvcTest, que sólo cargaba la capa web.
+Agregar @SpringBootTest, que carga toda la aplicación.
+Agregar @AutoConfigureMockMvc, para continuar haciendo peticiones HTTP simuladas con MockMvc.
+El objetivo de este test es asegurarnos de que la integración entre capas funciona correctamente, no cubrir todos los detalles.
+
+## 2. El patrón repositorio
+   Cuando hacemos aplicaciones con datos (como usuarios), necesitamos una manera de acceder a ellos y gestionarlos. Pero no queremos que el resto del sistema sepa cómo lo hacemos exactamente . Podemos estar trabajando con una lista en memoria, una base de datos, o leyendo de un archivo. Esto no debería cambiar la lógica de la aplicación .
+
+Por eso utilizamos el patrón repositorio.
+Un repositorio es una interfaz (como un contrato) que define cómo accedemos a los datos. La idea es separar completamente la lógica de negocio (el servicio) de la forma en que guardamos o leemos estos datos.
+
+Así, cualquier capa que necesite acceder a usuarios (por ejemplo, el UserService) no sabrá ni le importa si los datos vienen de una lista, de una base de datos, o de una API externa. Sólo llamará a los métodos del repositorio.
+
+### Cómo lo implementamos
+- Primero crea la interfazUserRepository , que define los métodos básicos que cualquier repositorio de usuarios debe tener, por poner un ejemplo:
+
+public interface UserRepository {  
+User save(User user);  
+List<User> findAll();  
+Optional<User> findById(UUID id);  
+List<User> searchByName(String name);  
+boolean existsByEmail(String email);  
+}
+
+- Después realiza una implementación concreta de esta interfaz. Puesto que de momento no tenemos base de datos, utilizaremos una lista en memoria. Esta implementación se dirá InMemoryUserRepositoryy contendrá realmente el código que manipula la lista de usuarios.
+
+- Por último, añade la anotación @Repositorya la clase . Esto indica a Spring que esta clase debe incluirse dentro de su contenedor de beans
+
+🧠 Investiga què són els beans en Spring i com funciona la injecció de dependències.
+
+🧪 Fes els tests de InMemoryUserRepository per assegurar-te que tot funciona correctament.
+## 3. La capa de servicio (Service Layer)
+   Ahora que ya tienes el repositorio separado, toca dar un paso muy importante: crear la capa de servicio , que será el lugar en el que vivirá la lógica de negocio de la aplicación.
+
+### ¿Por qué es necesaria una capa de servicio?
+Aunque el controlador puede realizar llamadas directamente al repositorio, no es buena práctica. El controlador debería encargarse sólo de recibir peticiones y devolver respuestas. La lógica de la aplicación , las reglas y los casos de uso deben vivir en un lugar central: el servicio .
+
+### Esto te permitirá:
+
+- Reutilizar la lógica desde otros canales (web, REST, CLI…).
+- Tener tests unitarios más fáciles , porque puedes probar el servicio sin saber nada de la web ni de los datos.
+- Aplicar reglas de negocio de forma clara y centralizada.
+### ¿Qué debes hacer?
+- Crea una interfazUserService y define los casos de uso que quieres que el sistema ofrezca: crear un usuario, buscar por nombre, obtener por id, etc.
+- Crea una claseUserServiceImpl que implemente esta interfaz. Inyecta por constructor la interfaz del repositorio que ya tienes creado, pasa la lógica de que no sea de datos ni web (http) en cada uno de los métodos del servicio. Sin hacer ningún acceso directo a listas dentro del servicio sino que debe delegarse a través del repositorio: el servicio no debe saber cómo se guardan los datos, sólo que puede realizar ciertas operaciones.
+- Marca la clase con@Service el fin de que Spring la detecte y podrá inyectar como bean a otras partes de la aplicación como el controller.
+- Una vez hecho esto, podrás modificar el controlador para que deje de utilizar directamente el repositorio o la lista , y en su lugar, haga llamadas al servicio . de igual modo inyecta la interfaz el servicio al controlador.
+
+🧪 Important! Fes passar els tests d’integració per assegurar-te que tot continua funcionant.
+
+Ejemplo: Diagrama de secuencia de crear un usuario
+
+Ejemplo: Diagrama de secuencia de crear un usuario
+
+## 4. Test unitario del servicio — Con Mockito
+   Una vez tenemos la lógica de negocio separada en la capa de servicio, podemos empezar a probarla de forma aislada , sin depender de la implementación real del repositorio (ni de lista en memoria, ni de base de datos). Para ello, utilizaremos Mockito , una librería que nos permite simular el comportamiento de las dependencias.
+
+### Esto nos permitirá:
+
+- Simular qué devuelve el repositorio ( when(...).thenReturn(...)).
+- Comprobar que el servicio hace lo que toca frente a diferentes situaciones.
+- Verificar que se han llamado los métodos esperados en el repositorio.
+- El objetivo es realizar tests unitarios reales , centrados sólo en la lógica del servicio.
+
+Caso de uso: crear un usuario con validación de correo único
+Ahora que la lógica de negocio está bien separada, es el momento ideal para añadir una regla de negocio fundamental : evitar duplicados de correo electrónico.
+
+Implementaremos esta funcionalidad siguiendo el enfoque de TDD (Test-Driven Development) , que consiste en escribir primero el test y después el código que le hace pasar.
+
+¿Qué tendrá que hacer este método?
+Cuando se quiera crear un usuario, el servicio deberá:
+
+Comprobar si ya existe un usuario con ese correo .
+Si ya existe → lanzar una excepción (puedes crear una clase como EmailAlreadyExistsException).
+Si no existe → generar un UUID nuevo , añadirlo al usuario y guardarlo .
+Escribe primero el test (TDD)
+El primer paso será escribir un test unitario que compruebe esta regla de negocio. Gracias a Mockito, podemos simular el comportamiento del repositorio para crear distintas situaciones.
+
+Ejemplo del test
+
+// Indiquem a JUnit que utilitzi l’extensió de Mockito.
+// Això permet que les anotacions @Mock i @InjectMocks funcionin.
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceImplTest {
+
+    // Simulem el repositori. Així no cal base de dades real.
+    @Mock
+    private UserRepository userRepository;
+
+    // Creem una instància real de la classe a provar (UserServiceImpl).
+    // Els mocks definits a dalt s’injectaran aquí automàticament.
+    
+    @InjectMocks
+    private UserServiceImpl userService;
+
+
+    // ERROR PATH
+    // Volem comprovar què passa quan l’email ja existeix.
+    @Test
+    void createUser_shouldThrowExceptionWhenEmailAlreadyExists() {
+        // GIVEN:
+        // - El repositori retorna true quan comprovem si existeix l’email
+
+        // WHEN:
+        // - Intentem crear un usuari amb aquest email usant el Servei
+
+        // THEN:
+        // - Comprovar que es llança una excepció EmailAlreadyExistsException
+        // - Verificar que NO s’ha cridat al mètode save() del repository
+    }
+}
+#### Consejos prácticos
+Declara el repositorio como @Mocke inyétalo al servicio con @InjectMocks.
+Haz un primer test que espere la excepción si el email ya está registrado.
+Haz un segundo test que compruebe que:
+Se genera un UUID.
+El usuario se guarda correctamente si el email no está repetido.
+
+## Execution
+- Cambiado los tests a @SpringBootTest
+- Añadido @AutoConfigureMockMvc para seguir usando @Autowired
