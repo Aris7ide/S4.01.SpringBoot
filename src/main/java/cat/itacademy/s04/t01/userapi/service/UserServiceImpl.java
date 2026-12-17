@@ -34,6 +34,9 @@ public class UserServiceImpl implements  UserService{
 
     @Override
     public User createUser(String name, String email) {
+        if (userRepository.existsByEmail(email)) {
+            throw new EmailAlreadyExists(email);
+        }
         User user = new User(UUID.randomUUID(), name, email);
         return userRepository.save(user);
     }
