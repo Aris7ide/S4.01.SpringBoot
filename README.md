@@ -267,3 +267,7 @@ El usuario se guarda correctamente si el email no está repetido.
 ## Execution
 - Cambiado los tests a @SpringBootTest
 - Añadido @AutoConfigureMockMvc para seguir usando @Autowired
+- He creato la interfaz UserRepository
+- He creado la clase InMemoryUserRepository, encargada de dirigir la interfaz a una memoria interna
+- He modificado UserController para que pueda connectarse directamente a UserRepository y a cualquier repo que la implemente de manera flexible
+- La idea es que si mañana habrà otra manera de guardar datos se podrà implementar añadiendo un repository pero sin necesidad de tocar el UserController encargado de la comunicacion con HTTP

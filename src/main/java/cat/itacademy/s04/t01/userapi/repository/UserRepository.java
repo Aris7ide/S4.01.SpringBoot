@@ -11,5 +11,7 @@ public interface UserRepository {
     List<User> findAll();
     Optional<User> findById(UUID id);
     List<User> searchByName(String name);
+    List<User> findByEmail(String email);
     boolean existsByEmail(String email);
+    void deleteAll();
 }

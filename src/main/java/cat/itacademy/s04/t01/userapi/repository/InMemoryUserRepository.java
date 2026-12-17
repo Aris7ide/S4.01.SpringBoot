@@ -8,15 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class InMemoryUserRepository implements UserRepository {
-    private final List<User> users;
-
-    private InMemoryUserRepository() {
-        this.users = new ArrayList<>();
-    }
-
-    public void instanceList() {
-        InMemoryUserRepository instance = new InMemoryUserRepository();
-    }
+    private final List<User> users = new ArrayList<>();
 
     @Override
     public User save(User user) {
@@ -44,7 +36,20 @@ public class InMemoryUserRepository implements UserRepository {
     }
 
     @Override
+    public List<User> findByEmail(String email) {
+        return users.stream()
+                .filter(user -> user.email().equalsIgnoreCase(email))
+                .toList();
+    }
+
+    @Override
     public boolean existsByEmail(String email) {
-        return false;
+        List<User> users = searchByName(email);
+        return !users.isEmpty();
+    }
+
+    @Override
+    public void deleteAll() {
+        users.clear();
     }
 }
